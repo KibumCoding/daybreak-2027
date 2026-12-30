@@ -565,6 +565,10 @@ async function connect(){
 }
 connect()
 
-select(load('school')==='hs'?'hs':'ms');
+const readingLink=new URLSearchParams(location.search)
+const requestedDay=Number(readingLink.get('day')),requestedSchool=readingLink.get('school')
+if(Number.isInteger(requestedDay)&&requestedDay>=1&&requestedDay<=365)day=requestedDay
+select(['ms','hs'].includes(requestedSchool)?requestedSchool:load('school')==='hs'?'hs':'ms')
+if(location.hash==='#talk')requestAnimationFrame(()=>$('talk').scrollIntoView?.({block:'start'}))
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
