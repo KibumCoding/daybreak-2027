@@ -21,19 +21,21 @@ select{font:600 14px system-ui;max-width:100%;border:1px solid #d9dfdf;border-ra
 #talk a.primary{display:block;padding:12px;border-radius:12px;text-decoration:none;text-align:center;font-weight:bold;font-size:14px}
 #talk small{display:block;margin-top:10px}#posts a{font-weight:bold}#posts div{margin-top:12px}#stats p{margin:0;font-size:13px}
 @media(max-width:760px){header{gap:6px}.brand{font-size:19px}.tools{gap:7px}.tools .switch{flex:1}.tools button{flex:1}.tools>select{width:100%}.tools .switch button{font-size:14px}.hero{min-height:235px}.hero h1{font-size:clamp(30px,8vw,46px)}.selectors label:first-child{flex:1.7}.grid{grid-template-columns:minmax(0,1fr)}aside{min-width:0}.switch button{font-size:11px;padding:8px 5px}.numbers{justify-content:space-evenly}#panel .controls button{padding:10px 8px}#panel .controls select{font-size:13px}#pass{font-size:19px}}
+.appsoon{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#43526a;letter-spacing:0;font-weight:550;text-align:left;line-height:1.25;margin-left:14px}.appsoon img{width:35px;height:35px;border-radius:9px}.appsoon strong{font-size:14px;color:#14243d;display:block}.brand>svg{display:none}.brand{gap:0}.brand .appsoon img{order:-1}#toolsAudio{padding:10px 0 0}#toolsAudio audio{height:35px;margin:8px 0 0}#toolsAudio p:empty,#speak,#words{display:none}#donate{margin:0 auto 18px;padding:14px 24px;gap:10px;background:#14243d;color:white}dialog{border:0;border-radius:20px;padding:24px;max-width:min(420px,91vw);color:#14243d}dialog::backdrop{background:#0c1e36aa}#listen[aria-pressed=true]{background:#fbd59b!important;color:#14243d}.player label{display:flex;align-items:center;gap:7px}.player select{min-width:0;padding:7px 4px}#message{margin:3px 0}#pass .reading{background:#ffebc4;border-radius:5px}
+@media(max-width:700px){header{display:grid;grid-template-columns:1fr}header .switch button{flex:1;font-size:14px}header .brand{justify-content:space-between;font-size:24px}.appsoon{font-size:11px}.appsoon img{height:32px;width:32px}.player label{display:block}.player{gap:7px}}
 </style></head><body>
-<header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="#f28846" stroke-width="3.4" stroke-linecap="round"><path d="M11 24a9 9 0 0 1 18 0" fill="#f28846"/><path d="M20 5v4M6 11l3 3M34 11l-3 3M2 21h3m30 0h3"/><path stroke="#14243d" d="M4 28q8-1 16 4 8-5 16-4M7 34l13 3 13-3"/></svg>Bible Trail</div>
+<header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="#f28846" stroke-width="3.4" stroke-linecap="round"><path d="M11 24a9 9 0 0 1 18 0" fill="#f28846"/><path d="M20 5v4M6 11l3 3M34 11l-3 3M2 21h3m30 0h3"/><path stroke="#14243d" d="M4 28q8-1 16 4 8-5 16-4M7 34l13 3 13-3"/></svg>Bible Trail<span class="appsoon"><img src="icon.png" alt=""><span>Coming soon<strong>App Store · Free</strong></span></span></div>
 <div class="switch"><button id="ms">Middle School</button><button id="hs">High School</button></div></header>
 <main><div class="tools"><div class="switch"><button id="plan">Daily plan</button><button id="library">Read the Bible</button></div>
 <select id="translation" aria-label="Translation"><option value="ESV">ESV · Recommended</option><option value="BSB">Berean Standard Bible</option><option value="eng_web">World English Bible</option><option value="eng_kjv">King James Version</option></select></div><div class="hero"><div class="k"><b>Day 01</b> Friday, Jan 1, 2027</div><h1>In the Beginning</h1><div id="ref"></div></div>
 <div class="grid"><article><div id="picker" class="selectors" hidden><label>Book<select id="book"></select></label><label>Chapter<select id="chapter"></select></label></div><nav>
 <button id="read"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Read</button>
 <button id="listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 16v-5a9 9 0 0 1 18 0v5M3 13h4v8H5q-2 0-2-2zm18 0h-4v8h2q2 0 2-2z"/></svg>Listen</button>
-<button id="see"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-4 3 2 5-6 6 7"/></svg>Visual</button></nav>
+<button id="see"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-4 3 2 5-6 6 7"/></svg>Visual</button></nav><div id="inlineAudio"></div>
 <div id="panel"></div><button class="primary" id="done"></button><div role="status" id="status"></div></article>
 <aside><section id="stats"></section><section id="libraryCard" hidden><h2>Read at your pace</h2><p>Choose any of the 66 books. Your place is saved on this browser, separately from the daily plan.</p></section><section id="challenge" style="background:#ffedcf"><div class="row"><div><div class="k">Daily challenge</div><h2>Quick quiz</h2></div><span class="badge"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 3v5m-5 1h10"/></svg></span></div><div id="quiz"></div></section>
 <section id="talk"><h2>Talk it over</h2><p id="prompt"></p><small>Public comments are off while Google sign-in is unavailable.</small></section></aside></div>
-<footer>New Vision Church · 2027 Bible Reading Plan<br>Following the Word of Promise<br><a href="https://www.esv.org/" target="_blank" rel="noopener">ESV® text and audio from Crossway</a> · <a href="https://bible.helloao.org/" target="_blank" rel="noopener">BSB, WEB and KJV via Free Use Bible API</a><details><summary>Install Bible Trail</summary>On the hosted site, open Safari’s Share menu or Chrome’s menu and choose Add to Home Screen. Internet required for ESV and discussion.</details></footer></main>
+<footer><button id="donate" onclick="document.getElementById('support').showModal()">♡ &nbsp; Donate to Christian projects · Coming soon</button><dialog id="support"><h2>Support Christian projects</h2><p>Donations aren’t open yet. Bible Trail is free to use.</p><form method="dialog"><button class="primary">Close</button></form></dialog>New Vision Church · 2027 Bible Reading Plan<br>Following the Word of Promise<br><a href="https://www.esv.org/" target="_blank" rel="noopener">ESV® text and audio from Crossway</a> · <a href="https://bible.helloao.org/" target="_blank" rel="noopener">BSB, WEB and KJV via Free Use Bible API</a><details><summary>Install Bible Trail</summary>On the hosted site, open Safari’s Share menu or Chrome’s menu and choose Add to Home Screen. Internet required for ESV and discussion.</details></footer></main>
 <script>
 const $=id=>document.getElementById(id),load=k=>{try{return localStorage.getItem('daybreak1'+k)}catch{}},save=(k,v)=>{try{localStorage.setItem('daybreak1'+k,v);return true}catch{return false}};
 const parts=[
@@ -71,7 +73,12 @@ function stats(){
  const d=new Date(),past=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())>Date.UTC(2027,0,1)
  $('stats').innerHTML='<div class="k">My progress · '+(track==='hs'?'High':'Middle')+' school</div><div class="numbers"><span><b>'+Number(finished)+'</b>Completed</span><span><b>'+Number(!finished&&past)+'</b>Missed</span><span><b>'+Number(!finished)+'</b>To read</span></div><p>Day 1 preview · Saved on this browser. Missed days count after their date and clear when you finish.</p>'
 }
-function resetAudio(){speechId++;if(player){player.pause();player.removeAttribute('src');player.load();player=null}if(window.speechSynthesis){window.speechSynthesis.cancel();window.speechSynthesis.onvoiceschanged=null}}
+let currentLines=[],wanted=false
+function listening(active){
+ $('listen').setAttribute('aria-pressed',active)
+ $('listen').lastChild.textContent=active?'Pause':'Listen'
+}
+function resetAudio(){listening(false);wanted=false;currentLines=[];$('inlineAudio').replaceChildren();speechId++;if(player){player.pause();player.removeAttribute('src');player.load();player=null}if(window.speechSynthesis){window.speechSynthesis.cancel();window.speechSynthesis.onvoiceschanged=null}}
 function limitFor(c){return library?books[book][2][c-1]:track==='ms'?25:[31,25,24][c-1]}
 function refs(){
  let arr=[]
@@ -99,9 +106,17 @@ $('plan').onclick=()=>{if(library){mode='read';select(track)}}
 $('translation').onchange=()=>{version=$('translation').value;save('translation',version);mode='read';render()}
 for(let x of ['ms','hs'])$(x).onclick=()=>{if(track!==x||library){mode='read';select(x)}}
 for(let x of ['read','listen','see'])$(x).onclick=()=>{
- if(x==='listen'&&mode===x){if(player){if(player.paused)player.play().catch(()=>{});else player.pause()}else $('speak')?.click();return}
+ if(x==='listen'){
+ if(player){if(player.paused)player.play().catch(()=>{});else player.pause();return}
+ if($('speak')){$('speak').click();return}
+ const ref=books[library?book:0][1]+' '+(library?ch:passage)
+ if(version==='ESV'){playESV(ref,true);return}
+ if(currentLines.length){audioPanel(ref);speakText(currentLines,true);return}
+ if(mode==='see'){mode='read';render(true)}else{wanted=!wanted;listening(wanted)}
+ return
+ }
  if(x==='see')idx=parts.slice(0,limit).findIndex(p=>{let [c,v]=refs()[pos],a=p[0].split(/[:-]/).map(Number);return a[0]===c&&a[1]<=v&&a[2]>=v})
- mode=x;render(x==='listen')
+ mode=x;render()
 }
 function url(ref){return encodeURIComponent(ref).replaceAll('%20','+')}
 async function chapterText(b,c,v){
@@ -128,7 +143,7 @@ function esvPanel(name,list){
  $('viewer').append(frame)
 }
 function audioPanel(reference){
- $('panel').innerHTML='<div class="heading"><h2>'+reference+'</h2></div><div id="toolsAudio"><div class="player"><label>Voice<select id="voice"></select></label><label>Speed<select id="speed"></select></label></div><div id="sound"></div><p id="message" role="status"></p></div>'
+ $('inlineAudio').innerHTML='<div id="toolsAudio"><div class="player"><label>Voice<select id="voice"></select></label><label>Speed<select id="speed"></select></label></div><div id="sound"></div><p id="message" role="status"></p></div>'
  opt($('speed'),[0.5,0.75,1,1.25,1.5,1.75,2].map(x=>[x,x+'×']),rate)
  $('speed').onchange=()=>{rate=+$('speed').value;save('speed',rate);if(player)player.playbackRate=rate}
 }
@@ -136,6 +151,8 @@ function playESV(ref,autoplay){
  audioPanel(ref)
  opt($('voice'),[['david-cochran-heath','David Cochran Heath'],['kristyn-getty','Kristyn Getty']],load('narrator')||'david-cochran-heath')
  const audio=player=new Audio();audio.controls=true;audio.preload='metadata';$('sound').append(audio)
+ audio.onplay=()=>{if(audio===player)listening(true)}
+ audio.onpause=audio.onended=()=>{if(audio===player)listening(false)}
  const msg=$('message')
  function start(play){
  const point=audio.duration?audio.currentTime/audio.duration:0
@@ -160,26 +177,29 @@ function speakText(lines,auto){
  }
  refresh();synth.onvoiceschanged=()=>{if(btn.isConnected)refresh()}
  function play(){
- const id=++speechId;synth.cancel();playing=true;btn.textContent='Pause'
+ const id=++speechId;synth.cancel();playing=true;listening(true);btn.textContent='Pause'
  function step(){
  if(id!==speechId)return
- if(pointer>=lines.length){pointer=0;playing=false;btn.textContent='Replay';return}
+ if(pointer>=lines.length){pointer=0;playing=false;listening(false);btn.textContent='Replay';return}
  const line=lines[pointer],u=new SpeechSynthesisUtterance(line.text);u.lang='en-US';u.rate=rate
  const voice=voices.find(x=>x.voiceURI===$('voice').value);if(voice)u.voice=voice
+ document.querySelector('#pass .reading')?.classList.remove('reading')
+ $('line-'+line.c+'-'+line.n)?.classList.add('reading')
  $('words').textContent=line.c+':'+line.n+'  '+line.text
  u.onend=()=>{if(id===speechId){pointer++;step()}}
- u.onerror=()=>{if(id===speechId){playing=false;btn.textContent='Try again';$('message').textContent='Select another voice or try ESV audio.'}}
+ u.onerror=()=>{if(id===speechId){playing=false;listening(false);btn.textContent='Try again';$('message').textContent='Select another voice or try ESV audio.'}}
  synth.speak(u)
  }
  step()
  }
- btn.onclick=()=>{if(playing){synth.pause();playing=false;btn.textContent='Resume'}else if(synth.paused&&synth.speaking){synth.resume();playing=true;btn.textContent='Pause'}else{if(synth.paused)synth.resume();play()}}
+ btn.onclick=()=>{if(playing){synth.pause();playing=false;listening(false);btn.textContent='Resume'}else if(synth.paused&&synth.speaking){synth.resume();playing=true;listening(true);btn.textContent='Pause'}else{if(synth.paused)synth.resume();play()}}
  $('voice').onchange=()=>{save('voice',$('voice').value);if(synth.paused)synth.resume();play()}
  $('speed').addEventListener('change',()=>{if(playing)play()})
  if(auto)play()
 }
 async function render(auto=false){
- const id=++serial;resetAudio()
+ const id=++serial,source=[version,library?book:'day',library?ch:track].join(':')
+ if($('inlineAudio').dataset.source!==source){resetAudio();$('inlineAudio').dataset.source=source}
  let b=library?book:0,name=books[b][1],reference=name+' '+(library?ch:passage),list=refs()
  const target=$('panel')
  $('library').setAttribute('aria-pressed',library);$('plan').setAttribute('aria-pressed',!library)
@@ -189,7 +209,7 @@ async function render(auto=false){
  for(let x of ['done','challenge','talk','see','status'])$(x).hidden=library
  $('picker').hidden=$('libraryCard').hidden=!library
  if(library){$('book').value=b;opt($('chapter'),books[b][2].map((_,i)=>[i+1,i+1]),ch)}
- for(let x of ['read','listen','see'])$(x).setAttribute('aria-pressed',mode===x)
+ for(let x of ['read','see'])$(x).setAttribute('aria-pressed',mode===x)
  if(mode==='see'){
  let [r,title,desc]=parts[idx]
  target.innerHTML='<div class="heading row"><h2>'+title+'</h2><span class="k">'+(idx+1)+' / '+limit+'</span></div><div class="scene">'+art(idx)+'<p><b>Genesis '+r+'</b><br>'+desc+'</p></div><small>Illustrated summary</small><div class="controls row"><button id="prev">← Back</button><button id="next">Next →</button></div>'
@@ -197,7 +217,7 @@ async function render(auto=false){
  function scene(n){idx=n;pos=list.findIndex(([c,v])=>parts[n][0].split('-')[0]===c+':'+v);render()}
  $('prev').onclick=()=>scene(idx-1);$('next').onclick=()=>scene(idx+1)
  }else if(version==='ESV'){
- if(mode==='listen')playESV(reference,auto);else esvPanel(name,list)
+ esvPanel(name,list)
  }else{
  target.innerHTML='<p>Loading '+reference+'…</p>'
  try{
@@ -205,16 +225,16 @@ async function render(auto=false){
  const lines=(await Promise.all(chapters.map(async c=>(await chapterText(b,c,version)).filter(x=>library||track==='hs'||x.n<=25).map(x=>({...x,c}))))).flat()
  if(id!==serial)return
  if(!lines.length)throw Error()
- if(mode==='listen'){audioPanel(reference);speakText(lines,auto)}
- else{
+ currentLines=lines;{
  target.innerHTML='<div class="heading row"><h2>'+reference+'</h2><span class="k">'+versions[version]+'</span></div><div id="pass"></div>'
  let last=0
  for(let line of lines){
  if(chapters.length>1&&line.c!==last){let h=document.createElement('h3');h.textContent=name+' '+line.c;$('pass').append(h);last=line.c}
- const sup=document.createElement('sup');sup.textContent=line.n;$('pass').append(sup,document.createTextNode(line.text+' '))
+ const sup=document.createElement('sup');sup.textContent=line.n;const span=document.createElement('span');span.id='line-'+line.c+'-'+line.n;span.append(sup,document.createTextNode(line.text+' '));$('pass').append(span)
  }
  }
- }catch{if(id!==serial)return;target.innerHTML='<p>Couldn’t load this chapter. Check your connection.</p><button id="retry">Retry</button>';$('retry').onclick=()=>render()}
+ if((wanted||auto)&&!$('speak')){wanted=false;audioPanel(reference);speakText(lines,true)}
+ }catch{wanted=false;listening(false);if(id!==serial)return;target.innerHTML='<p>Couldn’t load this chapter. Check your connection.</p><button id="retry">Retry</button>';$('retry').onclick=()=>render()}
  }
  if(library){target.insertAdjacentHTML('beforeend','<div class="controls row"><button id="backCh">← Previous chapter</button><button id="fwdCh">Next chapter →</button></div>')
  $('backCh').disabled=!book&&ch===1;$('fwdCh').disabled=book===65&&ch===22
