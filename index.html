@@ -37,9 +37,11 @@ select{font:600 14px system-ui;max-width:100%;border:1px solid #d9dfdf;border-ra
 <div id="panel"></div><button class="primary" id="done"></button><div role="status" id="status"></div><button id="after" class="light">Next day →</button></article>
 <aside><section id="stats"></section><section id="libraryCard" hidden><h2>Read at your pace</h2><p>Choose any of the 66 books. Your place is saved on this browser, separately from the daily plan.</p></section><section id="challenge" style="background:#ffedcf"><div class="row"><div><div class="k">Daily challenge</div><h2>Quick quiz</h2></div><span class="badge"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 3v5m-5 1h10"/></svg></span></div><div id="quiz"></div></section>
 <section id="talk"><h2>Talk it over</h2><p id="prompt"></p><div id="comments"></div><div id="compose"></div><small id="commentNote">Google sign-in is needed to share reflections.</small></section></aside></div>
-<dialog id="syncDialog"><h2>Keep your progress</h2><p>Google sign-in isn’t connected yet. Your progress stays on this browser. To move it, save a file and open it here on your other device.</p><button id="backup" class="primary">Save progress file</button><p><label>Import progress <input id="restore" type="file" accept=".json"></label></p><small id="importInfo"></small><form method="dialog"><button>Close</button></form></dialog><footer><button id="donate" onclick="document.getElementById('support').showModal()">♡ &nbsp; Support Bible Trail · Coming soon</button><dialog id="support"><h2>Help keep Bible Trail free</h2><p>Optional gifts will go directly to kiBum, the creator of Bible Trail. This is personal support, not a church collection. Payments are not yet enabled.</p><form method="dialog"><button class="primary">Close</button></form></dialog>New Vision Church · 2027 Bible Reading Plan<br>Following the Word of Promise<br><a href="https://www.esv.org/" target="_blank" rel="noopener">ESV® text and audio from Crossway</a> · <a href="https://bible.helloao.org/" target="_blank" rel="noopener">BSB, WEB and KJV via Free Use Bible API</a><details><summary>Install Bible Trail</summary>On the hosted site, open Safari’s Share menu or Chrome’s menu and choose Add to Home Screen. Internet required for ESV and discussion.</details></footer></main>
+<dialog id="syncDialog"><h2>Keep your progress</h2><p>If Google sign-in is unavailable, you can move progress by saving a file and opening it here on your other device.</p><button id="backup" class="primary">Save progress file</button><p><label>Import progress <input id="restore" type="file" accept=".json"></label></p><small id="importInfo"></small><form method="dialog"><button>Close</button></form></dialog><footer><button id="donate" onclick="document.getElementById('support').showModal()">♡ &nbsp; Support Bible Trail · Coming soon</button><dialog id="support"><h2>Help keep Bible Trail free</h2><p>Optional gifts will go directly to kiBum, the creator of Bible Trail. This is personal support, not a church collection. Payments are not yet enabled.</p><form method="dialog"><button class="primary">Close</button></form></dialog>New Vision Church · 2027 Bible Reading Plan<br>Following the Word of Promise<br><a href="https://www.esv.org/" target="_blank" rel="noopener">ESV® text and audio from Crossway</a> · <a href="https://bible.helloao.org/" target="_blank" rel="noopener">BSB, WEB and KJV via Free Use Bible API</a><details><summary>Install Bible Trail</summary>On the hosted site, open Safari’s Share menu or Chrome’s menu and choose Add to Home Screen. Internet required for ESV and discussion.</details></footer></main>
 <script>
-const $=id=>document.getElementById(id),load=k=>{try{return localStorage.getItem('daybreak1'+k)}catch{}},save=(k,v)=>{try{localStorage.setItem('daybreak1'+k,v);return true}catch{return false}};
+let scope='',stopSync=null,synced=null
+function storageKey(k){return 'daybreak1'+(/^(ms|hs)(-jan-\d+-)?(done|pct|changed|best)$/.test(k)?scope:'')+k}
+const $=id=>document.getElementById(id),load=k=>{try{return localStorage.getItem(storageKey(k))}catch{}},save=(k,v)=>{try{localStorage.setItem(storageKey(k),v);return true}catch{return false}};
 const parts=[
 ['1:1-5','Light','God speaks light into darkness and names day and night.','☀️'],
 ['1:6-8','Sky','God separates the waters and makes the sky.','☁️'],
@@ -344,7 +346,7 @@ q.innerHTML='<h2>'+points+'/3 · '+(target===null?(points===3?'Perfect!':'Keep e
 $('friend').onclick=()=>round(points);$('again').onclick=()=>round()}
 ask()}
 let account=null,db=null,auth=null,cloud=null,stopPosts=null,pendingSync
-const firebaseConfig=null
+const firebaseConfig={"apiKey": "AIzaSyARwENKWzHu6Sg5BYX2o79SfxwgZ0p419c", "projectId": "bible-trail-2027", "authDomain": "bible-trail-2027.firebaseapp.com", "appId": "1:898968510146:web:2c683d125fd6367209655b", "messagingSenderId": "898968510146"}
 
 function stamp(t,i){return t+(i===1?'':'-jan-'+i+'-')}
 function readProgress(){
@@ -365,14 +367,18 @@ function applyProgress(records){
  }
  finished=load(key()+'done')==='yes';completion()
 }
+async function pushProgress(){
+ const user=account
+ if(!user||!synced)return
+ const changes=Object.fromEntries(Object.entries(readProgress()).filter(([k,v])=>{const prev=synced[k];return !prev||prev.changed<v.changed||prev.p<v.p||(!v.changed&&!prev.changed&&v.done&&!prev.done)}))
+ if(!Object.keys(changes).length)return
+ try{await cloud.setDoc(cloud.doc(db,'progress',user.uid),{records:changes},{merge:true});if(user===account)$('syncInfo').textContent='Synced'}
+ catch{if(user===account)$('syncInfo').textContent='Saved locally · sync failed'}
+}
 function queueSync(){
- if(!account||!db)return
+ if(!account||!synced)return
  clearTimeout(pendingSync)
- pendingSync=setTimeout(async()=>{
- if(!account)return
- try{await cloud.setDoc(cloud.doc(db,'progress',account.uid),{records:readProgress()},{merge:true});$('syncInfo').textContent='Synced'}
- catch{$('syncInfo').textContent='Saved locally · sync failed'}
- },700)
+ pendingSync=setTimeout(pushProgress,700)
 }
 $('backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({bibleTrail:1,records:readProgress()})],{type:'application/json'}));a.download='Bible-Trail-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 $('restore').onchange=async e=>{
@@ -381,7 +387,7 @@ $('restore').onchange=async e=>{
 }
 $('sync').onclick=async()=>{
  if(!auth){$('syncDialog').showModal();return}
- try{if(account){clearTimeout(pendingSync);await cloud.signOut(auth)}else{await cloud.signInWithPopup(auth,new cloud.GoogleAuthProvider())}}
+ try{if(account){clearTimeout(pendingSync);void pushProgress();await cloud.signOut(auth)}else{await cloud.signInWithPopup(auth,new cloud.GoogleAuthProvider())}}
  catch{$('syncInfo').textContent='Sign-in did not finish.'}
 }
 function showComments(){
@@ -415,14 +421,22 @@ async function connect(){
  const [app,a,f]=await Promise.all(['app','auth','firestore'].map(n=>import(root+n+'.js')))
  cloud={...a,...f};const instance=app.initializeApp(firebaseConfig);auth=a.getAuth(instance);db=f.getFirestore(instance)
  a.onAuthStateChanged(auth,async user=>{
+ clearTimeout(pendingSync);if(stopSync)stopSync();synced=null
+ const guest=!scope&&user&&!load('guestMerged')?readProgress():null
+ scope=user?'user:'+user.uid+':':''
  account=user;$('sync').textContent=user?'Sign out':'Sign in to sync progress'
- $('syncInfo').textContent='';showComments()
+ $('syncInfo').textContent=user?'Syncing…':'';showComments()
+ best=Number(load(key()+'best'))||0
+ applyProgress(guest||{})
  if(!user)return
- try{
- const remote=await f.getDoc(f.doc(db,'progress',user.uid));if(account!==user)return
- if(remote.exists())applyProgress(remote.data().records)
+ if(guest)save('guestMerged','yes')
+ stopSync=f.onSnapshot(f.doc(db,'progress',user.uid),remote=>{
+ if(account!==user)return
+ synced=remote.exists()?remote.data().records||{}:{}
+ applyProgress(synced)
+ $('syncInfo').textContent=remote.metadata?.hasPendingWrites?'Saving…':'Synced'
  queueSync()
- }catch{$('syncInfo').textContent='Sync unavailable'}
+ },()=>{if(account===user)$('syncInfo').textContent='Sync unavailable'})
  })
  }catch{$('syncInfo').textContent='Sign-in unavailable'}
 }
