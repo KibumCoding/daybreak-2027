@@ -1,3 +1,4 @@
-const cache='daybreak-day1-v1';
-self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./','./dawn.png','./icon.png','./small.png','./app.webmanifest'])));
-self.onfetch=e=>{let u=new URL(e.request.url);if(u.origin===location.origin&&e.request.method==='GET')e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))}
+const cache='daybreak-day1-v2'
+self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./','./dawn.png','./icon.png','./small.png','./app.webmanifest'])).then(()=>self.skipWaiting()))
+self.onactivate=e=>e.waitUntil(caches.delete('daybreak-day1-v1').then(()=>clients.claim()))
+self.onfetch=e=>{const u=new URL(e.request.url);if(u.href.startsWith(self.registration.scope)&&e.request.method==='GET')e.respondWith(fetch(e.request).catch(()=>caches.open(cache).then(c=>c.match(e.request.mode==='navigate'?'./':e.request))))}
