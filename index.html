@@ -35,6 +35,10 @@ select{font:600 14px system-ui;max-width:100%;border:1px solid #d9dfdf;border-ra
 #verseGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 #panel #verseGrid button{justify-content:center;padding:0;min-height:38px;background:white;border:1px solid #d2dede;border-radius:8px;font-variant-numeric:tabular-nums}
 #panel #verseGrid button[aria-current],#panel #verseGrid button:hover{background:#133249;color:white;border-color:#133249}
+.reading-view{margin:0 0 10px}.reading-view button{padding:8px 12px}
+#panel iframe.all-esv{height:550px;margin-bottom:8px}
+#privateNote{width:100%;min-height:100px;padding:10px;resize:vertical;border:1px solid #d2dede;border-radius:10px;font:inherit;color:inherit}
+#privateNotes small{color:#536079}
 </style></head><body>
 <header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="#f28846" stroke-width="3.4" stroke-linecap="round"><path d="M11 24a9 9 0 0 1 18 0" fill="#f28846"/><path d="M20 5v4M6 11l3 3M34 11l-3 3M2 21h3m30 0h3"/><path stroke="#14243d" d="M4 28q8-1 16 4 8-5 16-4M7 34l13 3 13-3"/></svg>Bible Trail<span class="appsoon"><img src="icon.png" alt=""><span>Coming soon<strong>App Store · Free</strong></span></span></div>
 <div class="switch"><button id="ms">Middle School</button><button id="hs">High School</button></div></header>
@@ -43,13 +47,14 @@ select{font:600 14px system-ui;max-width:100%;border:1px solid #d9dfdf;border-ra
 <div class="grid"><article><div id="picker" class="selectors" hidden><label>Book<select id="book"></select></label><label>Chapter<select id="chapter"></select></label></div><div class="readerhead"><h2 id="current"></h2><select id="translation" aria-label="Translation"><option value="ESV">ESV · Recommended</option><option value="BSB">Berean Standard Bible</option><option value="eng_web">World English Bible</option><option value="eng_kjv">King James Version</option></select></div>
 <div class="inline-controls"><button id="listen" aria-label="Play or pause narration">▶ Play</button><select id="voice" aria-label="Narrator"></select><select id="speed" aria-label="Speed"></select><button id="see">Visual</button><button id="read" hidden>Text</button></div>
 <div id="inlineAudio"><span id="sound"></span><input type="range" id="seek" aria-label="Playback position" min="0" max="1000" hidden><p id="message" role="status"></p></div>
-<div id="panel"></div><button class="primary" id="done"></button><div role="status" id="status"></div><button id="after" class="light">Next day →</button></article>
+<div class="reading-view"><button id="allVerses" aria-pressed="false">View all verses</button></div><div id="panel"></div><button class="primary" id="done"></button><div role="status" id="status"></div><button id="after" class="light">Next day →</button></article>
 <aside><section id="stats"></section><section id="libraryCard" hidden><h2>Read at your pace</h2><p>Choose any of the 66 books. Your place is saved on this browser, separately from the daily plan.</p></section><section id="challenge" style="background:#ffedcf"><div class="row"><div><div class="k">Daily challenge</div><h2>Quick quiz</h2></div><span class="badge"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 3v5m-5 1h10"/></svg></span></div><div id="quiz"></div></section>
-<section id="talk"><h2>Talk it over</h2><p id="prompt"></p><div id="comments"></div><div id="compose"></div><small id="commentNote">Google sign-in is needed to share reflections.</small></section></aside></div>
+<section id="talk"><h2>Comment publicly</h2><p id="prompt"></p><div id="comments"></div><div id="compose"></div><small id="commentNote">Google sign-in is needed to share reflections.</small></section><section id="privateNotes"><h2><label for="privateNote">Write a private note</label></h2><textarea id="privateNote" maxlength="4000" placeholder="What stood out to you?" aria-describedby="noteStatus"></textarea><small id="noteStatus" role="status">Only on this browser.</small></section></aside></div>
 <dialog id="syncDialog"><h2>Keep your progress</h2><p>If Google sign-in is unavailable, you can move progress by saving a file and opening it here on your other device.</p><button id="backup" class="primary">Save progress file</button><p><label>Import progress <input id="restore" type="file" accept=".json"></label></p><small id="importInfo"></small><form method="dialog"><button>Close</button></form></dialog><footer><button id="donate" onclick="document.getElementById('support').showModal()">♡ &nbsp; Support Bible Trail · Coming soon</button><dialog id="support"><h2>Help keep Bible Trail free</h2><p>Optional gifts will go directly to kiBum, the creator of Bible Trail. This is personal support, not a church collection. Payments are not yet enabled.</p><form method="dialog"><button class="primary">Close</button></form></dialog>New Vision Church · 2027 Bible Reading Plan<br>Following the Word of Promise<br><a href="https://www.esv.org/" target="_blank" rel="noopener">ESV® text and audio from Crossway</a> · <a href="https://bible.helloao.org/" target="_blank" rel="noopener">BSB, WEB and KJV via Free Use Bible API</a><details><summary>Install Bible Trail</summary>On the hosted site, open Safari’s Share menu or Chrome’s menu and choose Add to Home Screen. Internet required for ESV and discussion.</details></footer></main>
 <script>
+let viewAll=false
 let scope='',stopSync=null,synced=null
-function storageKey(k){return 'daybreak1'+(/^(ms|hs)(-jan-\d+-)?(done|pct|changed|best)$/.test(k)?scope:'')+k}
+function storageKey(k){return 'daybreak1'+(/^(ms|hs)(-jan-\d+-)?(done|pct|changed|best|note)$/.test(k)?scope:'')+k}
 const $=id=>document.getElementById(id),load=k=>{try{return localStorage.getItem(storageKey(k))}catch{}},save=(k,v)=>{try{localStorage.setItem(storageKey(k),v);return true}catch{return false}};
 const parts=[
 ['1:1-5','Light','God speaks light into darkness and names day and night.','☀️'],
@@ -83,7 +88,7 @@ for(let x of ['ms','hs'])$(x).setAttribute('aria-pressed',x===t);
 $('ref').textContent='Genesis '+passage.replace('-','–')+'  ·  ESV  ·  '+(t==='ms'?'25 verses':'3 chapters');
 $('prompt').textContent=t==='ms'?'Which part of creation would you want to see first? Why?':'Why do you think Adam and Eve hid? What would you have done?';
 if(day>1)$('prompt').textContent='What stood out to you in “'+lesson().title+'”? Which verse would you share with a friend?'
-$('status').textContent='';completion();render();if(day<=31)intro();showComments()}
+$('status').textContent='';completion();render();if(day<=31)intro();showComments();showPrivateNote()}
 function completion(){stats();$('done').textContent=finished?'✓  Day '+day+' complete  ·  Undo':'Mark Day '+day+' complete'}
 $('done').onclick=()=>{finished=!finished;if(!finished)save(key()+'pct',0);save(key()+'changed',Date.now());queueSync();let saved=save(key()+'done',finished?'yes':'no');completion();$('status').textContent=(finished?'Reading complete! Miss a day? Just pick up again. ':'')+(saved?'':'Progress lasts for this visit only.')};
 function art(i){
@@ -254,11 +259,47 @@ function translatedVerse(list) {
  })
 }
 
+function allVersePanel(reference,list) {
+ const passageUrl='https://www.esv.org/'+url(reference)+'/'
+ if (version==='ESV') {
+   const frame=document.createElement('iframe')
+   frame.title=reference+' ESV'
+   frame.src='https://www.esv.org/crossref/'+url(reference)+'/?body_font_size=16&body_font_color=14243d'
+   frame.className='all-esv'
+   const link=document.createElement('a')
+   link.href=passageUrl
+   link.target='_blank'
+   link.rel='noopener'
+   link.textContent='Open at ESV.org ↗'
+   $('panel').replaceChildren(frame,link)
+   return
+ }
+ const passage=document.createElement('div')
+ passage.id='pass'
+ for (const line of currentLines) {
+   const paragraph=document.createElement('p')
+   paragraph.id='reading-'+line.bk+'-'+line.c+'-'+line.n
+   const label=document.createElement('sup')
+   label.textContent=line.c+':'+line.n
+   paragraph.append(label,document.createTextNode(line.text))
+   passage.append(paragraph)
+ }
+ $('panel').replaceChildren(passage)
+}
+$('allVerses').onclick=()=>{
+ viewAll=!viewAll
+ render()
+}
 function esvPanel(name,list){
  const [c,v,b]=list[pos];name=books[b][1];const ref=name+' '+c+':'+v
  $('current').textContent=ref
  $('panel').innerHTML=verseControls+'<div id="viewer"></div><p class="muted"><a target="_blank" rel="noopener" href="https://www.esv.org/'+url(name+' '+c)+'/">Open full chapter at ESV.org ↗</a></p>'
- verseNavigator(list,selectVerse)
+ verseNavigator(list,(index,focus)=>{
+   const resume=Boolean(player&&!player.paused)
+   if(player){player.pause();player=null}
+   selectVerse(index,focus)
+   if(resume)startRecording()
+ })
  const frame=document.createElement('iframe');frame.title=ref+' ESV'
  const width=$('panel').clientWidth||580
  const chars=(lengthHints[b]?.[c-1]?.charCodeAt(v-1)||42)-33
@@ -281,7 +322,7 @@ function resetAudio(){
  $('message').textContent='';$('sound').replaceChildren()
 }
 function listVoices(){
- const options=speakers.filter(([, ,translation])=>version===translation&&(version==='ESV'||completeChapters())).map(([id,label])=>[id,label])
+ const options=speakers.filter(([, ,translation])=>version===translation&&(version==='ESV'||(viewAll&&completeChapters()))).map(([id,label])=>[id,label])
  if(version!=='ESV')options.push(['system','Device voice'])
  const saved=load('voice-'+version)
  opt($('voice'),options,options.some(([id])=>id===saved)?saved:options[0][0])
@@ -302,14 +343,18 @@ function startRecording(point=0){
  const audio=player||(player=new Audio())
  const isESV=version==='ESV'
  const [b,c]=parts[partIndex]
- const ref=library?books[book][1]+' '+ch:passage
+ const versePlayback=isESV&&!viewAll
+ const list=refs(),current=pos
+ const [verseChapter,verseNumber,verseBook]=list[current]
+ const ref=versePlayback?books[verseBook][1]+' '+verseChapter+':'+verseNumber:library?books[book][1]+' '+ch:passage
  audio.src=isESV?'https://audio.esv.org/'+id+'/mq/'+url(ref)+'.mp3':'https://audio.bible.helloao.org/api/'+version+'/'+books[b][0]+'/'+c+'/audio/'+id+'.mp3'
  audio.onloadedmetadata=()=>{if(point>0&&Number.isFinite(audio.duration))audio.currentTime=audio.duration*point;audio.playbackRate=rate}
  audio.onplaying=()=>{if(player===audio){playing(true);listening(true);$('message').textContent=''}}
  audio.onwaiting=()=>{if(player===audio)playing(false)}
  audio.onpause=()=>{if(player===audio){playing(false);listening(false)}}
- audio.ontimeupdate=()=>{if(player!==audio||!isFinite(audio.duration)||!audio.duration)return;const p=audio.currentTime/audio.duration;$('seek').value=p*1000;if(!library)showPercent(isESV?p:(partIndex+p)/parts.length)}
- audio.onended=()=>{if(player!==audio)return;playing(false);if(!isESV&&partIndex+1<parts.length){partIndex++;startRecording()}else{listening(false);player=null;if(!library)$('message').textContent='Finished listening. Mark this day complete below.'}}
+ audio.ontimeupdate=()=>{if(player!==audio||!isFinite(audio.duration)||!audio.duration)return;const p=audio.currentTime/audio.duration;$('seek').value=p*1000;if(!library)showPercent(versePlayback?(current+p)/list.length:isESV?p:(partIndex+p)/parts.length)}
+ audio.onended=()=>{if(player!==audio)return;playing(false);if(versePlayback&&current+1<list.length){pos=current+1;rememberPlace();render();startRecording()}
+ else if(!isESV&&partIndex+1<parts.length){partIndex++;startRecording()}else{listening(false);player=null;if(!library)$('message').textContent='Finished listening. Mark this day complete below.'}}
  audio.onerror=()=>{if(player===audio){playing(false);listening(false);player=null;$('message').textContent='Recording unavailable. Try another voice or translation.'}}
  $('seek').hidden=false;audio.playbackRate=rate;audio.play().catch(e=>{if(e.name==='NotAllowedError')$('message').textContent='Press play to start.'})
 }
@@ -322,12 +367,13 @@ function speakAt(i){
  if(i>=currentLines.length){speechIndex=0;listening(false);playing(false);return}
  const line=currentLines[i],u=new SpeechSynthesisUtterance(line.text)
  u.lang='en-US';u.rate=rate
- u.onstart=()=>{if(serial!==speechId)return;playing(true);listening(true);const list=refs(), index=list.findIndex(([c,n,b])=>b===line.bk&&c===line.c&&n===line.n);if(mode==='read'&&index>=0&&index!==pos){pos=index;rememberPlace();translatedVerse(list)}}
+ u.onstart=()=>{if(serial!==speechId)return;playing(true);listening(true);const list=refs(), index=list.findIndex(([c,n,b])=>b===line.bk&&c===line.c&&n===line.n);if(mode==='read'&&index>=0&&index!==pos){pos=index;rememberPlace();if(!viewAll)translatedVerse(list)}}
  u.onend=()=>{if(serial===speechId){if(!library)showPercent((i+1)/currentLines.length);speakAt(i+1)}}
  u.onerror=()=>{if(serial===speechId){playing(false);listening(false);$('message').textContent='Try another voice.'}}
  synth.speak(u)
 }
 function startAudio(){
+ if(mode==='see'){mode='read';render();startAudio();return}
  if(player){if(player.paused)player.play().catch(()=>{});else player.pause();return}
  if(speakers.some(x=>x[0]===$('voice').value)){startRecording();return}
  if(hasAudio){++speechId;window.speechSynthesis?.cancel();playing(false);listening(false);return}
@@ -336,10 +382,14 @@ function startAudio(){
 }
 $('listen').onclick=startAudio
 async function render(auto=false){
- const id=++serial,source=[version,library?book:'day',library?ch:track+day].join(':')
+ const id=++serial,source=[version,viewAll,library?book:'day',library?ch:track+day].join(':')
  if($('inlineAudio').dataset.source!==source){resetAudio();$('seek').hidden=true;speechIndex=0;$('inlineAudio').dataset.source=source;listVoices()}
  let b=library?book:0,name=books[b][1],reference=library?name+' '+ch:passage,list=refs()
  const target=$('panel')
+ $('allVerses').hidden=mode!=='read'
+ $('allVerses').textContent=viewAll?'View one verse':'View all verses'
+ $('allVerses').setAttribute('aria-pressed',viewAll)
+ $('privateNotes').hidden=library
  $('library').setAttribute('aria-pressed',library);$('plan').setAttribute('aria-pressed',!library)
  document.querySelector('.hero .k').innerHTML=library?'<b>Holy Bible</b> '+(book<39?'Old':'New')+' Testament':'<b>Day '+String(day).padStart(2,'0')+'</b> '+new Date(2027,0,day).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',year:'numeric'})
  $('current').textContent=reference.replaceAll('-','–')
@@ -362,7 +412,7 @@ async function render(auto=false){
  function scene(n){idx=n;pos=list.findIndex(([c,v])=>parts[n][0].split('-')[0]===c+':'+v);render()}
  $('prev').onclick=()=>scene(idx-1);$('next').onclick=()=>scene(idx+1)
  }else if(version==='ESV'){
- esvPanel(name,list)
+ if(viewAll)allVersePanel(reference,list);else esvPanel(name,list)
  }else{
  try{
  if(!currentLines.length){
@@ -375,7 +425,7 @@ async function render(auto=false){
    const [chapter,verse,selectedBook]=list[pos]
    speechIndex=Math.max(0,lines.findIndex(line=>line.bk===selectedBook&&line.c===chapter&&line.n>=verse))
  }
- translatedVerse(list)
+ if(viewAll)allVersePanel(reference,list);else translatedVerse(list)
  if(wanted||auto){wanted=false;startAudio()}
  }catch{wanted=false;listening(false);if(id!==serial)return;target.innerHTML='<p>Couldn’t load this chapter. Check your connection.</p><button id="retry">Retry</button>';$('retry').onclick=()=>render()}
  }
@@ -454,6 +504,15 @@ $('sync').onclick=async()=>{
  try{if(account){clearTimeout(pendingSync);void pushProgress();await cloud.signOut(auth)}else{await cloud.signInWithPopup(auth,new cloud.GoogleAuthProvider())}}
  catch{$('syncInfo').textContent='Sign-in did not finish.'}
 }
+function showPrivateNote(){
+ if (!track) return
+ $('privateNote').value=load(key()+'note')||''
+ $('noteStatus').textContent='Only on this browser.'
+}
+$('privateNote').oninput=()=>{
+ const saved=save(key()+'note',$('privateNote').value)
+ $('noteStatus').textContent=saved?'Saved on this browser.':'Could not save on this browser.'
+}
 function showComments(){
  if(stopPosts)stopPosts()
  const box=$('comments'),form=$('compose'),note=$('commentNote'),topic=track+'-'+day
@@ -489,7 +548,7 @@ async function connect(){
  const guest=!scope&&user&&!load('guestMerged')?readProgress():null
  scope=user?'user:'+user.uid+':':''
  account=user;$('sync').textContent=user?'Sign out':'Sign in to sync progress'
- $('syncInfo').textContent=user?'Syncing…':'';showComments()
+ $('syncInfo').textContent=user?'Syncing…':'';showComments();showPrivateNote()
  best=Number(load(key()+'best'))||0
  applyProgress(guest||{})
  if(!user)return
